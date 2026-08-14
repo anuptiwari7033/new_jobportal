@@ -3,14 +3,16 @@
 // export const APPLICATION_API_END_POINT="http://localhost:8000/api/v1/application";
 // export const COMPANY_API_END_POINT="http://localhost:8000/api/v1/company";
 
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+
 export const USER_API_END_POINT =
-  "https://new-jobportal-jq5f.vercel.app/api/v1/user";
+  `${BACKEND_URL}/api/v1/user`;
 
 export const JOB_API_END_POINT =
-  "https://new-jobportal-jq5f.vercel.app/api/v1/job";
+  `${BACKEND_URL}/api/v1/job`;
 
 export const APPLICATION_API_END_POINT =
-  "https://new-jobportal-jq5f.vercel.app/api/v1/application";
+  `${BACKEND_URL}/api/v1/application`;
 
 export const COMPANY_API_END_POINT =
-  "https://new-jobportal-jq5f.vercel.app/api/v1/company";
+  `${BACKEND_URL}/api/v1/company`;

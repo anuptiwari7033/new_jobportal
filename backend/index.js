@@ -24,7 +24,7 @@ app.use(cookieParser());
 // app.use(cors(corsOptions));
 
 const corsOptions = {
-    origin: 'https://jobportal-frontend.vercel.app',
+    origin: 'https://new-jobportal.vercel.app',
     credentials: true
 };
 
