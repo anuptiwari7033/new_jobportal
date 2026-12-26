@@ -1,3 +1,4 @@
+import { serverError } from "../utils/serverError.js";
 import { Application } from "../models/application.model.js";
 import { Job } from "../models/job.model.js";
 
@@ -42,7 +43,7 @@ export const applyJob = async (req, res) => {
             success:true
         })
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 };
 export const getAppliedJobs = async (req,res) => {
@@ -67,7 +68,7 @@ export const getAppliedJobs = async (req,res) => {
             success:true
         })
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }
 // admin dekhega kitna user ne apply kiya hai
@@ -78,7 +79,8 @@ export const getApplicants = async (req,res) => {
             path:'applications',
             options:{sort:{createdAt:-1}},
             populate:{
-                path:'applicant'
+                path:'applicant',
+                select:'-password'
             }
         });
         if(!job){
@@ -87,12 +89,18 @@ export const getApplicants = async (req,res) => {
                 success:false
             })
         };
+        if(job.created_by.toString() !== req.id){
+            return res.status(403).json({
+                message:'You can only view applicants for your own jobs.',
+                success:false
+            })
+        };
         return res.status(200).json({
             job, 
-            succees:true
+            success:true
         });
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }
 export const updateStatus = async (req,res) => {
@@ -107,10 +115,16 @@ export const updateStatus = async (req,res) => {
         };
 
         // find the application by applicantion id
-        const application = await Application.findOne({_id:applicationId});
+        const application = await Application.findOne({_id:applicationId}).populate('job','created_by');
         if(!application){
             return res.status(404).json({
                 message:"Application not found.",
+                success:false
+            })
+        };
+        if(application.job?.created_by?.toString() !== req.id){
+            return res.status(403).json({
+                message:'You can only update applications for your own jobs.',
                 success:false
             })
         };
@@ -125,6 +139,6 @@ export const updateStatus = async (req,res) => {
         });
 
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }

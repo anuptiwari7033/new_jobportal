@@ -16,15 +16,13 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
 app.use(cookieParser());
-// const corsOptions = {
-//     origin:'http://localhost:5173',
-//     credentials:true
-// }
-
-// app.use(cors(corsOptions));
+// Comma-separated list, so local and deployed frontends both work without code edits
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173,https://new-jobportal.vercel.app")
+    .split(",")
+    .map((origin) => origin.trim());
 
 const corsOptions = {
-    origin: 'https://new-jobportal.vercel.app',
+    origin: allowedOrigins,
     credentials: true
 };
 
