@@ -1,3 +1,5 @@
+import { serverError } from "../utils/serverError.js";
+import { Company } from "../models/company.model.js";
 import { Job } from "../models/job.model.js";
 
 // admin post krega job
@@ -8,7 +10,13 @@ export const postJob = async (req, res) => {
 
         if (!title || !description || !requirements || !salary || !location || !jobType || !experience || !position || !companyId) {
             return res.status(400).json({
-                message: "Somethin is missing.",
+                message: "Something is missing.",
+                success: false
+            })
+        };
+        if (!(await Company.exists({ _id: companyId, userId }))) {
+            return res.status(403).json({
+                message: "You can only post jobs for your own company.",
                 success: false
             })
         };
@@ -30,13 +38,14 @@ export const postJob = async (req, res) => {
             success: true
         });
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }
 // student k liye
 export const getAllJobs = async (req, res) => {
     try {
-        const keyword = req.query.keyword || "";
+        // escape regex characters so a search such as "c++" is treated as plain text
+        const keyword = String(req.query.keyword || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const query = {
             $or: [
                 { title: { $regex: keyword, $options: "i" } },
@@ -57,7 +66,7 @@ export const getAllJobs = async (req, res) => {
             success: true
         })
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }
 // student
@@ -75,7 +84,7 @@ export const getJobById = async (req, res) => {
         };
         return res.status(200).json({ job, success: true });
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }
 // admin kitne job create kra hai abhi tk
@@ -97,6 +106,6 @@ export const getAdminJobs = async (req, res) => {
             success: true
         })
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }

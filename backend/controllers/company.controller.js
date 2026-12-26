@@ -1,3 +1,4 @@
+import { serverError } from "../utils/serverError.js";
 import { Company } from "../models/company.model.js";
 import getDataUri from "../utils/datauri.js";
 import cloudinary from "../utils/cloudinary.js";
@@ -29,7 +30,7 @@ export const registerCompany = async (req, res) => {
             success: true
         })
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }
 export const getCompany = async (req, res) => {
@@ -47,7 +48,7 @@ export const getCompany = async (req, res) => {
             success:true
         })
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }
 // get company by id
@@ -66,7 +67,7 @@ export const getCompanyById = async (req, res) => {
             success: true
         })
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }
 export const updateCompany = async (req, res) => {
@@ -74,14 +75,16 @@ export const updateCompany = async (req, res) => {
         const { name, description, website, location } = req.body;
  
         const file = req.file;
-        // idhar cloudinary ayega
-        const fileUri = getDataUri(file);
-        const cloudResponse = await cloudinary.uploader.upload(fileUri.content);
-        const logo = cloudResponse.secure_url;
     
-        const updateData = { name, description, website, location, logo };
+        const updateData = { name, description, website, location };
+        // the logo is optional: keep the current one when no file is sent
+        if (file) {
+            const fileUri = getDataUri(file);
+            const cloudResponse = await cloudinary.uploader.upload(fileUri.content);
+            updateData.logo = cloudResponse.secure_url;
+        }
 
-        const company = await Company.findByIdAndUpdate(req.params.id, updateData, { new: true });
+        const company = await Company.findOneAndUpdate({ _id: req.params.id, userId: req.id }, updateData, { new: true });
 
         if (!company) {
             return res.status(404).json({
@@ -95,6 +98,6 @@ export const updateCompany = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error);
+        return serverError(res, error);
     }
 }
