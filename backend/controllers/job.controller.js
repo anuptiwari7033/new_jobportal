@@ -1,4 +1,5 @@
 import { serverError } from "../utils/serverError.js";
+import { Company } from "../models/company.model.js";
 import { Job } from "../models/job.model.js";
 
 // admin post krega job
@@ -10,6 +11,12 @@ export const postJob = async (req, res) => {
         if (!title || !description || !requirements || !salary || !location || !jobType || !experience || !position || !companyId) {
             return res.status(400).json({
                 message: "Something is missing.",
+                success: false
+            })
+        };
+        if (!(await Company.exists({ _id: companyId, userId }))) {
+            return res.status(403).json({
+                message: "You can only post jobs for your own company.",
                 success: false
             })
         };

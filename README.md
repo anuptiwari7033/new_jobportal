@@ -17,6 +17,7 @@ Students need one place to find openings and see what happened to their applicat
 - Applications with a pending, accepted or rejected status
 - Profiles with skills and resume upload
 - Company pages with logo upload
+- Only recruiters can create companies and post jobs, and only for their own company
 - Recruiters can only see and update applicants for jobs they posted
 
 ## Technology stack
@@ -112,7 +113,6 @@ Base path: `/api/v1`. Everything except register, login and logout needs a login
 
 ## Future improvements
 
-- Allow only recruiters to post jobs and create companies on the server, not just in the UI
 - Use POST instead of GET for applying to a job
 - Add pagination to the job list
 - Limit file type and size for uploads

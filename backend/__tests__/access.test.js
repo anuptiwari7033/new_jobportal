@@ -14,8 +14,9 @@ const { Job } = await import("../models/job.model.js");
 const { User } = await import("../models/user.model.js");
 const { getApplicants, updateStatus } = await import("../controllers/application.controller.js");
 const { updateCompany } = await import("../controllers/company.controller.js");
-const { getAllJobs } = await import("../controllers/job.controller.js");
+const { getAllJobs, postJob } = await import("../controllers/job.controller.js");
 const { login, register } = await import("../controllers/user.controller.js");
+const { default: isRecruiter } = await import("../middlewares/isRecruiter.js");
 const { default: isAuthenticated } = await import("../middlewares/isAuthenticated.js");
 
 const reply = () => ({
@@ -97,4 +98,28 @@ test("failures always get a response instead of hanging", async () => {
     await isAuthenticated({ cookies: { token: jwt.sign({ userId: "u" }, "wrong") } }, expired, next);
     assert.equal(expired.code, 401);
     assert.equal(next.mock.callCount(), 0);
+});
+
+test("students cannot use recruiter routes", async () => {
+    let role = "student";
+    mock.method(User, "findById", () => ({ select: async () => ({ role }) }));
+    const res = reply(), next = mock.fn();
+    await isRecruiter({ id: "u" }, res, next);
+    assert.equal(res.code, 403);
+    assert.equal(next.mock.callCount(), 0);
+    role = "recruiter";
+    await isRecruiter({ id: "u" }, reply(), next);
+    assert.equal(next.mock.callCount(), 1);
+});
+
+test("a recruiter cannot post a job for someone else's company", async () => {
+    mock.method(Company, "exists", async (q) => q.userId === "owner");
+    const create = mock.method(Job, "create", async () => ({}));
+    const body = { title: "t", description: "d", requirements: "a,b", salary: 1, location: "l", jobType: "j", experience: 1, position: 1, companyId: "c" };
+    const other = reply(), owner = reply();
+    await postJob({ id: "someone", body }, other);
+    assert.equal(other.code, 403);
+    assert.equal(create.mock.callCount(), 0);
+    await postJob({ id: "owner", body }, owner);
+    assert.equal(owner.code, 201);
 });
